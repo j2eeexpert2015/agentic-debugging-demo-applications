@@ -3,12 +3,18 @@ package org.learningfromexperience.demo.java.batch;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-public final class BatchPricingService {
-    private final DiscountPolicy policy = new DiscountPolicy();
+public class BatchPricingService {
 
-    public BigDecimal discountedTotal(CustomerOrder order) {
-        BigDecimal rate = policy.discountRate(order.membershipCode());
-        BigDecimal discount = order.merchandiseTotal().multiply(rate);
-        return order.merchandiseTotal().subtract(discount).setScale(2, RoundingMode.HALF_UP);
+    private final DiscountPolicy discountPolicy = new DiscountPolicy();
+
+    public Invoice price(CustomerOrder order) {
+        BigDecimal rate = discountPolicy.rateFor(order.membershipTier());
+        BigDecimal discount = order.merchandiseTotal().multiply(rate).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal payable = order.merchandiseTotal().subtract(discount);
+        return new Invoice(order.customerId(), order.membershipTier(), order.merchandiseTotal(), discount, payable);
+    }
+
+    public record Invoice(String customerId, String membershipTier, BigDecimal merchandiseTotal,
+                          BigDecimal discount, BigDecimal payable) {
     }
 }

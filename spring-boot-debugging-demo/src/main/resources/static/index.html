@@ -1,75 +1,188 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Agentic Debugging | Order Demo</title>
-<style>
-:root{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#f5f7fb;color:#17233a}
-body{max-width:960px;margin:42px auto;padding:0 20px}h1{font-size:1.9rem;margin-bottom:.3em}
-.lead{color:#5b6678;margin-bottom:28px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.card{background:white;border:1px solid #dfe4ee;border-radius:12px;padding:24px;box-shadow:0 2px 8px #00000006}
-.card h2{margin-top:0;font-size:1.25rem}label{display:block;font-size:.85rem;color:#566277;margin-top:12px}
-input{width:100%;padding:10px 12px;border:1px solid #bcc8d9;border-radius:7px;box-sizing:border-box;font-size:1rem}
-button{margin-top:18px;padding:11px 18px;background:#235ad1;color:white;border:0;border-radius:8px;font-weight:600;cursor:pointer}
-.result{margin-top:20px;background:#f3f6ff;border:1px solid #d7e0ff;border-radius:8px;padding:16px;min-height:80px}
-.value{font-size:1.55rem;font-weight:800;margin:8px 0;color:#bc2d38}small{color:#5f6b7c}
-pre{white-space:pre-wrap;word-break:break-word;font-size:.83rem}footer{margin-top:24px;color:#6b7686;font-size:.85rem}
-@media(max-width:700px){.grid{grid-template-columns:1fr}}
-</style>
+    <meta charset="UTF-8">
+    <title>Spring Boot Debugging Demo</title>
+    <style>
+        body { font-family: "Segoe UI", Arial, sans-serif; background: #f4f6f9; color: #1d2733; margin: 0; padding: 24px; }
+        h1 { font-size: 22px; margin: 0 0 4px; }
+        p.lead { margin: 0 0 20px; color: #55606d; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+        .card { background: #fff; border: 1px solid #d9dee5; border-radius: 8px; padding: 16px; }
+        .card h2 { font-size: 16px; margin: 0 0 4px; }
+        .card p { font-size: 13px; color: #55606d; margin: 0 0 12px; }
+        label { display: block; font-size: 13px; margin-bottom: 8px; }
+        input { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #c4cbd4; border-radius: 4px; font-size: 13px; }
+        button { background: #1f5fbf; color: #fff; border: 0; border-radius: 4px; padding: 7px 14px; font-size: 13px; cursor: pointer; margin-right: 6px; }
+        button.secondary { background: #e7ebf0; color: #1d2733; }
+        pre { background: #10161f; color: #d7e1ec; padding: 10px; border-radius: 4px; font-size: 12px; min-height: 40px; white-space: pre-wrap; margin: 12px 0 0; }
+        .toolbar { margin-bottom: 16px; }
+    </style>
 </head>
 <body>
-<h1>Order Management — Debugging Demo</h1>
-<p class="lead">Reproduce an order-calculation problem, then investigate its actual execution using your IDE debugger.</p>
-<div class="grid">
-<section class="card">
-<h2>Incorrect Shipping Charge</h2>
-<p>Free shipping applies when the <strong>merchandise subtotal is at least ₹500</strong>, before discounts.</p>
-<label>Quantity<input id="sq" type="number" value="2" min="1"></label>
-<label>Unit price (₹)<input id="sp" type="number" value="300" min="0"></label>
-<label>Discount (%)<input id="sd" type="number" value="20" min="0" max="100"></label>
-<button onclick="quote('shipping')">Calculate shipping quote</button>
-<div class="result" id="shippingResult"><small>Expected: ₹0 shipping for the default order.</small></div>
-</section>
-<section class="card">
-<h2>Incorrect Discounted Order Total</h2>
-<p>Calculate a 10% discount on an order containing two items at ₹60 each.</p>
-<label>Quantity<input id="dq" type="number" value="2" min="1"></label>
-<label>Unit price (₹)<input id="dp" type="number" value="60" min="0"></label>
-<label>Discount (%)<input id="dd" type="number" value="10" min="0" max="100"></label>
-<button onclick="quote('discount')">Calculate discount quote</button>
-<div class="result" id="discountResult"><small>Expected: ₹108 final amount for the default order.</small></div>
-</section>
-<section class="card">
-<h2>Valid SKU Rejected</h2>
-<p>A valid <strong>SKU-208</strong> is unexpectedly rejected with HTTP 400.</p>
-<label>Product SKU<input id="sku" value="SKU-208"></label>
-<label>Quantity<input id="fq" type="number" value="1" min="1"></label>
-<button onclick="validateSku()">Validate fulfillment request</button>
-<div class="result" id="fulfillmentResult"><small>Expected: accepted for SKU-208.</small></div>
-</section>
+<h1>Spring Boot Debugging Demo</h1>
+<p class="lead">Each card sends one request to the application on this server. A request paused at a breakpoint completes when the program resumes.</p>
+
+<div class="toolbar">
+    <button class="secondary" onclick="resetData()">Reset demo data</button>
+    <span id="resetResult"></span>
 </div>
-<footer>Local deterministic demo · no accounts, database, network dependencies or persistence.</footer>
+
+<div class="grid">
+    <div class="card">
+        <h2>Shipping quote</h2>
+        <p>POST /api/quotes</p>
+        <label>Quantity <input id="quoteQuantity" value="2"></label>
+        <label>Unit price <input id="quoteUnitPrice" value="300.00"></label>
+        <label>Discount percent <input id="quoteDiscount" value="20"></label>
+        <button onclick="requestQuote()">Get quote</button>
+        <pre id="quoteResult"></pre>
+    </div>
+
+    <div class="card">
+        <h2>Product code check</h2>
+        <p>POST /api/fulfillment/validate</p>
+        <label>Product code <input id="sku" value="SKU-208"></label>
+        <label>Quantity <input id="skuQuantity" value="1"></label>
+        <button onclick="validateSku()">Check product</button>
+        <pre id="skuResult"></pre>
+    </div>
+
+    <div class="card">
+        <h2>Order confirmation</h2>
+        <p>POST /api/orders/{id}/confirm, then GET /api/orders/{id}</p>
+        <label>Order id <input id="confirmOrderId" value="ORD-1001"></label>
+        <button onclick="confirmOrder()">Confirm order</button>
+        <button class="secondary" onclick="showOrder()">Show order</button>
+        <pre id="confirmResult"></pre>
+    </div>
+
+    <div class="card">
+        <h2>Checkout</h2>
+        <p>POST /api/checkout. The button sends the same request twice, as a client does when a network retry repeats it.</p>
+        <label>Customer id <input id="checkoutCustomer" value="CUST-500"></label>
+        <label>Request key <input id="checkoutKey" value="checkout-0001"></label>
+        <button onclick="checkoutWithRetry()">Place order</button>
+        <button class="secondary" onclick="showCustomerOrders()">Show customer's orders</button>
+        <pre id="checkoutResult"></pre>
+    </div>
+
+    <div class="card">
+        <h2>Regional price</h2>
+        <p>GET /api/prices/{productCode}?region=…</p>
+        <label>Product code <input id="priceProduct" value="P-208"></label>
+        <label>Region <input id="priceRegion" value="EAST"></label>
+        <button onclick="showPrice()">Show price</button>
+        <pre id="priceResult"></pre>
+    </div>
+
+    <div class="card">
+        <h2>Stock order</h2>
+        <p>POST /api/stock-orders</p>
+        <label>Product code <input id="stockSku" value="SKU-311"></label>
+        <label>Quantity <input id="stockQuantity" value="5"></label>
+        <button onclick="reserveStock()">Place order</button>
+        <pre id="stockResult"></pre>
+    </div>
+
+    <div class="card">
+        <h2>Membership tier</h2>
+        <p>GET /api/members/{memberId}/tier</p>
+        <label>Member id <input id="memberId" value="M-1001"></label>
+        <button onclick="showTier()">Show tier</button>
+        <pre id="tierResult"></pre>
+    </div>
+</div>
+
 <script>
-async function quote(kind){
- const id=kind==='shipping'?'s':'d';const out=document.getElementById(kind+'Result');
- const request={quantity:Number(document.getElementById(id+'q').value),unitPrice:Number(document.getElementById(id+'p').value),discountPercent:Number(document.getElementById(id+'d').value)};
- out.textContent='Waiting for the application… (If the debugger is suspended at a breakpoint, resume execution.)';
- try{
-  const res=await fetch('/api/orders/'+kind+'-quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request)});
-  const body=await res.text();if(!res.ok)throw new Error('HTTP '+res.status+' '+body);
-  const data=JSON.parse(body);out.innerHTML='';
-  const primary=document.createElement('div');primary.className='value';primary.textContent=kind==='shipping'?'Shipping: ₹'+data.shippingCharge:'Final amount: ₹'+data.finalTotal;out.appendChild(primary);
-  const details=document.createElement('pre');details.textContent=JSON.stringify(data,null,2);out.appendChild(details);
- }catch(error){out.textContent='Request failed: '+error.message}
-}
-async function validateSku(){
- const out=document.getElementById('fulfillmentResult');
- out.textContent='Waiting for the application… (If the debugger is suspended, resume execution.)';
- try{
-  const res=await fetch('/api/fulfillment/validate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sku:document.getElementById('sku').value,quantity:Number(document.getElementById('fq').value)})});
-  const text=await res.text();out.textContent='HTTP '+res.status+' · '+text;
- }catch(error){out.textContent='Request failed: '+error.message}
-}
+    async function call(method, url, body) {
+        const options = { method: method, headers: { "Content-Type": "application/json" } };
+        if (body !== undefined) {
+            options.body = JSON.stringify(body);
+        }
+        const response = await fetch(url, options);
+        const text = await response.text();
+        let shown = text;
+        try {
+            shown = JSON.stringify(JSON.parse(text), null, 2);
+        } catch (ignored) {
+            // Not JSON: show the text as it is.
+        }
+        return "HTTP " + response.status + "\n" + shown;
+    }
+
+    function show(id, text) {
+        document.getElementById(id).textContent = text;
+    }
+
+    function value(id) {
+        return document.getElementById(id).value.trim();
+    }
+
+    async function resetData() {
+        show("resetResult", "");
+        const result = await call("POST", "/api/demo/reset");
+        document.getElementById("resetResult").textContent = result.startsWith("HTTP 200") ? "Done." : result;
+    }
+
+    async function requestQuote() {
+        show("quoteResult", "Waiting for the response...");
+        show("quoteResult", await call("POST", "/api/quotes", {
+            quantity: Number(value("quoteQuantity")),
+            unitPrice: value("quoteUnitPrice"),
+            discountPercent: Number(value("quoteDiscount"))
+        }));
+    }
+
+    async function validateSku() {
+        show("skuResult", "Waiting for the response...");
+        show("skuResult", await call("POST", "/api/fulfillment/validate", {
+            sku: value("sku"),
+            quantity: Number(value("skuQuantity"))
+        }));
+    }
+
+    async function confirmOrder() {
+        show("confirmResult", "Waiting for the response...");
+        show("confirmResult", await call("POST", "/api/orders/" + encodeURIComponent(value("confirmOrderId")) + "/confirm"));
+    }
+
+    async function showOrder() {
+        show("confirmResult", await call("GET", "/api/orders/" + encodeURIComponent(value("confirmOrderId"))));
+    }
+
+    async function checkoutWithRetry() {
+        show("checkoutResult", "Waiting for the responses...");
+        const body = { customerId: value("checkoutCustomer"), requestKey: value("checkoutKey") };
+        const results = await Promise.all([
+            call("POST", "/api/checkout", body),
+            call("POST", "/api/checkout", body)
+        ]);
+        show("checkoutResult", "First delivery: " + results[0] + "\n\nRetry: " + results[1]);
+    }
+
+    async function showCustomerOrders() {
+        show("checkoutResult", await call("GET", "/api/customers/" + encodeURIComponent(value("checkoutCustomer")) + "/orders"));
+    }
+
+    async function showPrice() {
+        show("priceResult", "Waiting for the response...");
+        show("priceResult", await call("GET", "/api/prices/" + encodeURIComponent(value("priceProduct"))
+            + "?region=" + encodeURIComponent(value("priceRegion"))));
+    }
+
+    async function reserveStock() {
+        show("stockResult", "Waiting for the response...");
+        show("stockResult", await call("POST", "/api/stock-orders", {
+            sku: value("stockSku"),
+            quantity: Number(value("stockQuantity"))
+        }));
+    }
+
+    async function showTier() {
+        show("tierResult", "Waiting for the response...");
+        show("tierResult", await call("GET", "/api/members/" + encodeURIComponent(value("memberId")) + "/tier"));
+    }
 </script>
 </body>
 </html>

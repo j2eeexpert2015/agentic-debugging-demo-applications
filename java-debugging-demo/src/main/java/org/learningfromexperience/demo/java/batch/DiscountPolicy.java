@@ -2,12 +2,17 @@ package org.learningfromexperience.demo.java.batch;
 
 import java.math.BigDecimal;
 
-public final class DiscountPolicy {
-    public BigDecimal discountRate(String membershipCode) {
-        return switch (membershipCode) {
-            case "GOLD" -> new BigDecimal("0.15");
-            case "SILVER" -> new BigDecimal("0.10");
-            default -> new BigDecimal("0.05");
+public class DiscountPolicy {
+
+    private static final BigDecimal GOLD_RATE = new BigDecimal("0.15");
+    private static final BigDecimal SILVER_RATE = new BigDecimal("0.10");
+    private static final BigDecimal STANDARD_RATE = new BigDecimal("0.05");
+
+    public BigDecimal rateFor(String membershipTier) {
+        return switch (membershipTier) {
+            case "GOLD" -> GOLD_RATE;
+            case "SILVER" -> SILVER_RATE;
+            default -> STANDARD_RATE;
         };
     }
 }
