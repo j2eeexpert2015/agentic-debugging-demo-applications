@@ -1,9 +1,8 @@
 package org.learningfromexperience.demo.boot;
 
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-
-@SpringBootApplication
+/** Compatibility entry point; use the single canonical Boot configuration. */
 public class OrderDemoApplication {
-    public static void main(String[] args) { SpringApplication.run(OrderDemoApplication.class, args); }
+    public static void main(String[] args) {
+        DebuggingDemoApplication.main(args);
+    }
 }

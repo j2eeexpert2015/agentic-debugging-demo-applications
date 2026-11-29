@@ -8,7 +8,7 @@ public final class BatchDiscountDemo {
         var pricing = new BatchPricingService();
         int mismatches = 0;
         for (CustomerOrder order : orders) {
-            BigDecimal actual = pricing.discountedTotal(order);
+            BigDecimal actual = pricing.price(order).payable();
             // Customer-facing expected totals are produced independently of actual pricing.
             BigDecimal expected = expectedAmount(order.customerId());
             if (actual.compareTo(expected) != 0) {
