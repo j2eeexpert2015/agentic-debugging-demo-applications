@@ -16,5 +16,8 @@ This records only supported verification, never guessed results.
 | Order Confirmation Rollback | yes | requires Spring Boot runtime check | pending | pending | pending |
 | Duplicate Checkout After Retry | yes | requires Spring Boot runtime check | pending | pending | pending |
 | Petclinic Visit Date Mismatch | no (separate Petclinic fork) | not bundled | pending | pending | pending |
+| Failed Order Still Placed | yes | requires Spring Boot runtime check | pending | pending | pending |
+| Invoice Download Fails | yes | requires Spring Boot runtime check | pending | pending | pending |
+| Order History Query Count | yes | requires Spring Boot runtime check | pending | pending | pending |
 
 Record: date/time, commit or ZIP checksum, IDE version, model, prompt, launch, actual breakpoint stops, values, outcome, failed MCP calls, ownership/cleanup, attached HTML report.

@@ -92,6 +92,34 @@
         <button onclick="showTier()">Show tier</button>
         <pre id="tierResult"></pre>
     </div>
+
+    <div class="card">
+        <h2>Shop order</h2>
+        <p>POST /api/shop/orders, then GET /api/shop/customers/{id}/orders. Items as SKU:quantity, separated by commas.</p>
+        <label>Customer id <input id="shopCustomer" value="CUST-700"></label>
+        <label>Items <input id="shopItems" value="KB-100:1, MS-200:3"></label>
+        <button onclick="placeShopOrder()">Place order</button>
+        <button class="secondary" onclick="showShopOrders()">Show customer's orders</button>
+        <button class="secondary" onclick="showShopStock()">Show stock</button>
+        <pre id="shopOrderResult"></pre>
+    </div>
+
+    <div class="card">
+        <h2>Order invoice</h2>
+        <p>GET /api/shop/orders/{orderNumber}, GET /api/shop/orders/{orderNumber}/invoice</p>
+        <label>Order number <input id="invoiceOrder" value="SO-5001"></label>
+        <button onclick="showShopOrder()">Show order</button>
+        <button onclick="downloadInvoice()">Download invoice</button>
+        <pre id="invoiceResult"></pre>
+    </div>
+
+    <div class="card">
+        <h2>Order history</h2>
+        <p>GET /api/shop/customers/{id}/order-history</p>
+        <label>Customer id <input id="historyCustomer" value="CUST-900"></label>
+        <button onclick="showHistory()">Show history</button>
+        <pre id="historyResult"></pre>
+    </div>
 </div>
 
 <script>
@@ -182,6 +210,43 @@
     async function showTier() {
         show("tierResult", "Waiting for the response...");
         show("tierResult", await call("GET", "/api/members/" + encodeURIComponent(value("memberId")) + "/tier"));
+    }
+    function shopItems() {
+        return value("shopItems").split(",").map(function (part) {
+            const pieces = part.trim().split(":");
+            return { sku: pieces[0].trim(), quantity: Number((pieces[1] || "1").trim()) };
+        }).filter(function (item) { return item.sku; });
+    }
+
+    async function placeShopOrder() {
+        show("shopOrderResult", "Waiting for the response...");
+        show("shopOrderResult", await call("POST", "/api/shop/orders", {
+            customerId: value("shopCustomer"),
+            items: shopItems()
+        }));
+    }
+
+    async function showShopOrders() {
+        show("shopOrderResult", await call("GET", "/api/shop/customers/" + encodeURIComponent(value("shopCustomer")) + "/orders"));
+    }
+
+    async function showShopStock() {
+        show("shopOrderResult", await call("GET", "/api/shop/products"));
+    }
+
+    async function showShopOrder() {
+        show("invoiceResult", "Waiting for the response...");
+        show("invoiceResult", await call("GET", "/api/shop/orders/" + encodeURIComponent(value("invoiceOrder"))));
+    }
+
+    async function downloadInvoice() {
+        show("invoiceResult", "Waiting for the response...");
+        show("invoiceResult", await call("GET", "/api/shop/orders/" + encodeURIComponent(value("invoiceOrder")) + "/invoice"));
+    }
+
+    async function showHistory() {
+        show("historyResult", "Waiting for the response...");
+        show("historyResult", await call("GET", "/api/shop/customers/" + encodeURIComponent(value("historyCustomer")) + "/order-history"));
     }
 </script>
 </body>

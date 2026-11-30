@@ -46,6 +46,11 @@ These are the requirements the application is meant to follow.
 - A member gets the **highest** tier whose minimum they reach: GOLD from 1,000 points, SILVER from 500, BRONZE below that.
 - A member's points are the sum of their point entries.
 
+**Shop orders** (products, orders and order lines in the database)
+- An order is placed as a whole: its lines are saved and the stock of every line is reserved. When one item is out of stock, the answer is HTTP 409 and **nothing** is kept: no order, no stock taken.
+- An order's invoice lists every line with its product name, quantity, unit price and amount.
+- The order history lists a customer's orders with item count and total; one request should need only a few database queries, whatever the number of orders.
+
 ## Endpoints
 
 | Method | Path | Body |
@@ -59,6 +64,12 @@ These are the requirements the application is meant to follow.
 | GET | `/api/prices/{productCode}?region=EAST` | none |
 | POST | `/api/stock-orders` | `{"sku":"SKU-311","quantity":5}` |
 | GET | `/api/members/{memberId}/tier` | none |
+| POST | `/api/shop/orders` | `{"customerId":"CUST-700","items":[{"sku":"KB-100","quantity":1},{"sku":"MS-200","quantity":3}]}` |
+| GET | `/api/shop/customers/{customerId}/orders` | none |
+| GET | `/api/shop/products` | none (stock per product) |
+| GET | `/api/shop/orders/{orderNumber}` | none |
+| GET | `/api/shop/orders/{orderNumber}/invoice` | none |
+| GET | `/api/shop/customers/{customerId}/order-history` | none |
 | POST | `/api/demo/reset` | none (also empties the price cache) |
 
 ## Tests

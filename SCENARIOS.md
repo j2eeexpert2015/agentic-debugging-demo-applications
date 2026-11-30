@@ -84,3 +84,24 @@ Start `DebuggingDemoApplication` and open http://localhost:8085/.
 - **What you see:** 1,000 points and tier SILVER.
 
 > Member M-1001 has 1,000 points, which should make them GOLD, but the application says SILVER. Debug it with the Eclipse debugger and find out why. Don't modify the code.
+
+### 11. Order failed, but it still shows as placed
+
+- **Trigger:** **Reset demo data**. Card **Shop order**: customer `CUST-700`, items `KB-100:1, MS-200:3`, **Place order**, then **Show customer's orders**.
+- **What you see:** HTTP 409 "Out of stock: MS-200", yet the customer's order list shows the order with status PLACED. **Show stock** also shows one keyboard taken from stock.
+
+> A customer's order failed with "Out of stock", but the order still appears in their order list as placed. Debug it with the Eclipse debugger and find out why. Don't modify the code.
+
+### 12. Invoice download fails
+
+- **Trigger:** card **Order invoice**, order `SO-5001`, **Show order** (works), then **Download invoice**.
+- **What you see:** HTTP 500 for the invoice, although the order itself opens.
+
+> Order SO-5001 opens fine, but downloading its invoice fails with HTTP 500. Debug it with the Eclipse debugger and find out why. Don't modify the code.
+
+### 13. Order history runs dozens of queries
+
+- **Trigger:** card **Order history**, customer `CUST-900`, **Show history**.
+- **What you see:** the history of 40 orders. The response looks right; the problem is the number of database queries behind it.
+
+> Our DBA reports that one request for the order history of customer CUST-900 runs about 41 database queries. Debug it with the Eclipse debugger and find out where they come from. Don't modify the code.

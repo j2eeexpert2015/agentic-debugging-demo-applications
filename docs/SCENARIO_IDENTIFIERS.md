@@ -16,5 +16,8 @@ Use descriptive names in the UI, prompts, and reports. For automation, prefer de
 | Order Confirmation Rollback | `order-confirmation-rollback` | `O3` |
 | Duplicate Checkout After Retry | `duplicate-checkout-after-retry` | `O4` |
 | Petclinic Visit Date Mismatch | `petclinic-visit-date-mismatch` | `P1` |
+| Failed Order Still Placed | `failed-order-still-placed` | (new, 30 Nov 2026) |
+| Invoice Download Fails | `invoice-download-fails` | (new, 30 Nov 2026) |
+| Order History Query Count | `order-history-query-count` | (new, 30 Nov 2026) |
 
 The previous labels are shown here only to correlate earlier debugging reports and notes. Do not use them as primary display names.
